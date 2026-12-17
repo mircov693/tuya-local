@@ -1,0 +1,107 @@
+name: String light
+products:
+  - id: bxikntsitbsztwwy
+    manufacturer: LSC Smart Connect
+    model: Party string RGBIC+CCT v2
+entities:
+  # This variant reports dps 21-24 like other LSC lights, but ignores them
+  # when they are set. Colour and white are only controlled through the
+  # paint data on dp 61 (base64, big endian):
+  #   colour: 00 01 00 14 00 HHHH SSSS VVVV  (h 0-360, s 0-1000, v 0-1000)
+  #   white:  00 00 00 14 00 BBBB TTTT       (brightness 10-1000, temp 0-1000)
+  # The bulbs have CCT and RGB, the LEDs between them RGB only. White always
+  # lights only the bulbs; dp 102 selects which part lights up in colour.
+  - entity: light
+    icon: "mdi:string-lights"
+    dps:
+      - id: 20
+        type: boolean
+        name: switch
+      - id: 47
+        type: integer
+        optional: true
+        name: pixels
+  - entity: text
+    name: Paint
+    category: config
+    icon: "mdi:palette"
+    dps:
+      - id: 61
+        type: base64
+        optional: true
+        name: value
+  - entity: select
+    name: Colour zone
+    category: config
+    icon: "mdi:select-group"
+    dps:
+      - id: 102
+        type: string
+        name: option
+        mapping:
+          - dps_val: all
+            value: All
+          - dps_val: strip
+            value: Strip
+          - dps_val: bulb
+            value: Bulbs
+  - entity: number
+    name: Pixels
+    category: config
+    icon: "mdi:dots-grid"
+    hidden: unavailable
+    dps:
+      - id: 53
+        type: integer
+        optional: true
+        name: value
+        range:
+          min: 1
+          max: 1000
+      - id: 53
+        type: integer
+        optional: true
+        name: available
+        mapping:
+          - dps_val: null
+            value: false
+          - value: true
+  - entity: text
+    translation_key: scene
+    category: config
+    hidden: true
+    dps:
+      - id: 51
+        type: base64
+        optional: true
+        name: value
+  - entity: text
+    name: Dreamlight music
+    category: config
+    icon: "mdi:music"
+    hidden: true
+    dps:
+      - id: 52
+        type: base64
+        optional: true
+        name: value
+  - entity: time
+    translation_key: timer
+    category: config
+    hidden: unavailable
+    dps:
+      - id: 26
+        type: integer
+        optional: true
+        name: second
+        range:
+          min: 0
+          max: 86399
+      - id: 26
+        type: integer
+        optional: true
+        name: available
+        mapping:
+          - dps_val: null
+            value: false
+          - value: true
